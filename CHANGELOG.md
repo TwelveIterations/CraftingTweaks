@@ -1,1 +1,1 @@
-- Fixed slots not being notified of updates when changes are made
+- Updated to Minecraft 26.4
