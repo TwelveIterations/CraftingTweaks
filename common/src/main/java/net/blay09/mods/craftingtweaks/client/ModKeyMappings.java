@@ -253,8 +253,9 @@ public class ModKeyMappings {
         if (event.screen() instanceof AbstractContainerScreen<?> screen) {
             final var menu = screen.getMenu();
             final var grid = CraftingTweaksProviderManager.getDefaultCraftingGrid(menu).orElse(null);
-            final var mouseSlot = ((AbstractContainerScreenAccessor) screen).getHoveredSlot();
-            if (mouseSlot != null) {
+            final var mouseSlotWidget = ((AbstractContainerScreenAccessor) screen).callGetHoveredSlot();
+            if (mouseSlotWidget != null) {
+                final var mouseSlot = mouseSlotWidget.slot();
                 if (grid != null) {
                     if (CraftingTweaks.isServerSideInstalled) {
                         Balm.networking().sendToServer(new CompressMessage(mouseSlot.index, compressType));

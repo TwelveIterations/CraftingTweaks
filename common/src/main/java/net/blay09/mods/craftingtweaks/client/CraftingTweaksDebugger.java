@@ -58,13 +58,13 @@ public class CraftingTweaksDebugger {
         ScreenCallback.Render.AFTER_BACKGROUND.register(CraftingTweaksDebugger::onScreenDrawn);
     }
 
-    public static void onScreenDrawn(Screen screen, GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float delta) {
+    public static void onScreenDrawn(Screen screen, GuiGraphicsExtractor guiGraphics) {
         if (!CraftingTweaks.debugMode) {
             return;
         }
 
         if (startDragSlot != null && screen instanceof AbstractContainerScreenAccessor accessor) {
-            endDragSlot = accessor.getHoveredSlot();
+            endDragSlot = getHoveredSlot(screen);
 
             // draw highlight on each slot from startDragSlot to endDragSlot
             if (endDragSlot != null) {
@@ -111,7 +111,7 @@ public class CraftingTweaksDebugger {
             if (startDragSlot != null) {
                 var menu = containerScreen.getMenu();
                 String modId = getModId(menu);
-                endDragSlot = ((AbstractContainerScreenAccessor) containerScreen).getHoveredSlot();
+                endDragSlot = getHoveredSlot(containerScreen);
                 if (endDragSlot != null) {
                     var gridSize = endDragSlot.index - startDragSlot.index + 1;
                     printJson(modId, menu.getClass().getName(), startDragSlot.index, gridSize);
@@ -130,7 +130,7 @@ public class CraftingTweaksDebugger {
         }
 
         if (screen instanceof AbstractContainerScreen<?> containerScreen && event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
-            startDragSlot = ((AbstractContainerScreenAccessor) containerScreen).getHoveredSlot();
+            startDragSlot = getHoveredSlot(containerScreen);
             return startDragSlot != null;
         }
 
@@ -153,5 +153,13 @@ public class CraftingTweaksDebugger {
         data.setGridSlotNumber(gridSlotNumber);
         data.setGridSize(gridSize);
         logger.info("\n\nExample for Crafting Tweaks datapack: datapacks/mypack/data/mypack/craftingtweaks_compat/{}.json\n\n{}\n\n", modId, gson.toJson(data));
+    }
+
+    private static @Nullable Slot getHoveredSlot(Screen screen) {
+        if(screen instanceof AbstractContainerScreenAccessor accessor) {
+            final var widget = accessor.callGetHoveredSlot();
+            return widget != null ? widget.slot() : null;
+        }
+        return null;
     }
 }

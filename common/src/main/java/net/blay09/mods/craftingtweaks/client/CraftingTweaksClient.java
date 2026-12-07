@@ -95,7 +95,8 @@ public class CraftingTweaksClient {
             return false;
         }
 
-        Slot mouseSlot = screen instanceof AbstractContainerScreen<?> ? ((AbstractContainerScreenAccessor) screen).getHoveredSlot() : null;
+        final var mouseSlotWidget = screen instanceof AbstractContainerScreen<?> ? ((AbstractContainerScreenAccessor) screen).callGetHoveredSlot() : null;
+        final var mouseSlot = mouseSlotWidget != null ? mouseSlotWidget.slot() : null;
         CraftingGrid grid = CraftingTweaksProviderManager.getDefaultCraftingGrid(menu).orElse(null);
         if (grid != null) {
             if (ModKeyMappings.keyTransferStack.isActiveAndDown()) {
@@ -201,7 +202,7 @@ public class CraftingTweaksClient {
         }
     }
 
-    public static void screenAboutToDraw(Screen screen, GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float delta) {
+    public static void screenAboutToDraw(Screen screen, GuiGraphicsExtractor guiGraphics) {
         // Detect changes on the button that shall not be named to fix its positioning
         if (screen instanceof AbstractContainerScreen<?> containerScreen && unpleasantButton != null) {
             int unpleasantX = unpleasantButton.getX();
@@ -215,7 +216,7 @@ public class CraftingTweaksClient {
         }
     }
 
-    public static void screenDrawn(Screen screen, GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float delta) {
+    public static void screenDrawn(Screen screen, GuiGraphicsExtractor guiGraphics) {
         handleRightClickCrafting();
     }
 

@@ -21,7 +21,7 @@ public interface GridGuiHandler {
     void createButtons(AbstractContainerScreen<?> screen, CraftingGrid grid, Consumer<AbstractWidget> addWidgetFunc);
 
     default void hideRecipeBookButton(AbstractContainerScreen<?> screen, AbstractWidget button) {
-        button.visible = false;
+        button.setVisible(false);
     }
 
     default void repositionRecipeBookButton(AbstractContainerScreen<?> screen, AbstractWidget button) {
