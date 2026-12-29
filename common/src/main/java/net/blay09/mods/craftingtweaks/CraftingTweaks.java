@@ -7,19 +7,17 @@ import net.blay09.mods.craftingtweaks.api.CraftingTweaksAPI;
 import net.blay09.mods.craftingtweaks.command.CraftingTweaksCommand;
 import net.blay09.mods.craftingtweaks.compat.VanillaCraftingGridProvider;
 import net.blay09.mods.craftingtweaks.config.CraftingTweaksConfig;
+import net.blay09.mods.craftingtweaks.config.CraftingTweaksConfigData;
 import net.blay09.mods.craftingtweaks.crafting.ShapedRecipeMatrixMapper;
 import net.blay09.mods.craftingtweaks.crafting.ShapelessRecipeMatrixMapper;
-import net.blay09.mods.craftingtweaks.config.CraftingTweaksConfigData;
-import net.blay09.mods.craftingtweaks.registry.ConfigJsonCompatLoader;
-import net.blay09.mods.craftingtweaks.registry.ModFileJsonCompatLoader;
-import net.blay09.mods.craftingtweaks.registry.LegacyJsonCompatLoader;
 import net.blay09.mods.craftingtweaks.network.HelloMessage;
 import net.blay09.mods.craftingtweaks.network.ModNetworking;
+import net.blay09.mods.craftingtweaks.registry.ConfigJsonCompatLoader;
+import net.blay09.mods.craftingtweaks.registry.LegacyJsonCompatLoader;
+import net.blay09.mods.craftingtweaks.registry.ModFileJsonCompatLoader;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.inventory.CraftingContainer;
-import net.minecraft.world.item.crafting.RecipeType;
-import net.minecraft.world.item.crafting.ShapedRecipe;
-import net.minecraft.world.item.crafting.ShapelessRecipe;
+import net.minecraft.world.item.crafting.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -51,7 +49,11 @@ public class CraftingTweaks {
             final var craftMatrix = event.getCraftMatrix();
             final var recipeManager = level.getRecipeManager();
             if (craftMatrix instanceof CraftingContainer craftingContainer) {
-                final var optionalRecipeHolder = recipeManager.getRecipeFor(RecipeType.CRAFTING, craftingContainer.asCraftInput(), level);
+                @SuppressWarnings("unchecked")
+                final var lastCraftedRecipeHint = (RecipeHolder<CraftingRecipe>) CraftingTweaksAPI.getLastCraftedRecipe(player)
+                        .filter(it -> it.value() instanceof CraftingRecipe)
+                        .orElse(null);
+                final var optionalRecipeHolder = recipeManager.getRecipeFor(RecipeType.CRAFTING, craftingContainer.asCraftInput(), level, lastCraftedRecipeHint);
                 optionalRecipeHolder.ifPresent(recipeHolder -> CraftingTweaksAPI.setLastCraftedRecipe(player, recipeHolder));
             }
         });
