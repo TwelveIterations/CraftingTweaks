@@ -1,5 +1,4 @@
 dependencies {
-    modImplementation("net.blay09.mods:kuma-api-fabric:21.0.4-SNAPSHOT")
     modImplementation("net.blay09.mods:balm-fabric:${balm_version}") {
         changing = balm_version.contains("SNAPSHOT")
     }

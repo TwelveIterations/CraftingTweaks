@@ -1,5 +1,4 @@
 dependencies {
-    implementation("net.blay09.mods:kuma-api-forge:21.0.4-SNAPSHOT")
     implementation("net.blay09.mods:balm-forge:${balm_version}") {
         changing = balm_version.contains("SNAPSHOT")
     }
