@@ -18,9 +18,7 @@ import net.blay09.mods.craftingtweaks.network.ModNetworking;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.inventory.CraftingContainer;
-import net.minecraft.world.item.crafting.RecipeType;
-import net.minecraft.world.item.crafting.ShapedRecipe;
-import net.minecraft.world.item.crafting.ShapelessRecipe;
+import net.minecraft.world.item.crafting.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -52,7 +50,11 @@ public class CraftingTweaks {
             if (player instanceof ServerPlayer serverPlayer && level instanceof ServerLevel serverLevel) {
                 final var recipeManager = serverLevel.getServer().getRecipeManager();
                 if (craftMatrix instanceof CraftingContainer craftingContainer) {
-                    final var optionalRecipeHolder = recipeManager.getRecipeFor(RecipeType.CRAFTING, craftingContainer.asCraftInput(), level);
+                    @SuppressWarnings("unchecked")
+                    final var lastCraftedRecipeHint = (RecipeHolder<CraftingRecipe>) CraftingTweaksAPI.getLastCraftedRecipe(serverPlayer)
+                            .filter(it -> it.value() instanceof CraftingRecipe)
+                            .orElse(null);
+                    final var optionalRecipeHolder = recipeManager.getRecipeFor(RecipeType.CRAFTING, craftingContainer.asCraftInput(), level, lastCraftedRecipeHint);
                     optionalRecipeHolder.ifPresent(recipeHolder -> CraftingTweaksAPI.setLastCraftedRecipe(serverPlayer, recipeHolder));
                 }
             }
